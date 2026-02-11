@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BIM for Monorails October 2025</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      /* NEW SCHEME (no black): Deep Teal + Purple */
+      --primary:#0f766e;      /* deep teal */
+      --accent:#a855f7;       /* purple */
+      --bg:#ecfeff;           /* very light cyan */
+      --surface:#ffffff;
+
+      /* DARKER GREEN TEXT (updated) */
+      --ink:#0b3f3c;
+
+      --muted:#0f766e;        /* teal-muted */
+      --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+
+      --problem-bg:#f0fdfa;   /* teal-50 */
+      --problem-bd:#5eead4;   /* teal-300 */
+      --problem-tx:#0f766e;   /* teal */
+
+      --choice-bg:#f5f3ff;    /* violet-50 */
+      --choice-bd:#c4b5fd;    /* violet-300 */
+      --choice-tx:#6d28d9;    /* violet-700 */
+
+      --wrong-bg:#ffe4f1;     /* pink-100 */
+      --wrong-bd:#fbcfe8;     /* pink-200 */
+      --wrong-tx:#a21caf;     /* fuchsia-ish */
+
+      --good-bg:#dcfce7;      /* green-100 */
+      --good-bd:#86efac;      /* green-300 */
+      --good-tx:#166534;      /* green-800 */
+    }
+
+    body{
+      font-family: "Archivo", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 1.12rem;
+      line-height: 1.7;
+    }
+
+    .ink{ color: var(--ink); }
+
+    /* keep same tone, but align with darker ink */
+    .muted{ color: rgba(11,63,60,.78); }
+
+    .mono{ font-family: var(--mono); }
+
+    /* Wider hero */
+    .hero{
+      height: 320px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 10px solid var(--accent);
+    }
+    .hero-overlay{
+      position:absolute; inset:0;
+      /* no black in overlay */
+      background: linear-gradient(
+        to bottom,
+        rgba(15,118,110,.92),
+        rgba(109,40,217,.55),
+        rgba(15,118,110,.18)
+      );
+      display:flex; align-items:flex-end; padding:18px 14px;
+    }
+    .hero-title{
+      text-shadow: 0 10px 30px rgba(15,118,110,.32);
+    }
+
+    .card{
+      background: var(--surface);
+      border-radius: 20px;
+      border: 1px solid rgba(15,118,110,.18);
+      box-shadow: 0 14px 34px rgba(15,118,110,.12);
+    }
+
+    .nav-btn{
+      padding: 9px 14px;
+      border-radius: 14px;
+      font-weight: 900;
+      transition: all .2s ease;
+      background: white;
+      border: 2px solid rgba(15,118,110,.18);
+      color: var(--ink);
+      font-size: 1.02rem;
+    }
+    .nav-btn:hover{ border-color: rgba(168,85,247,.55); background: #faf5ff; }
+    .nav-btn.active{ background: var(--primary); color: white; border-color: var(--primary); }
+
+    .hidden{ display:none; }
+    .fade-in{ animation: fadeIn .22s ease-out; }
+    @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+    /* Accordion */
+    details{ border: 2px solid rgba(168,85,247,.25); border-radius: 16px; background:white; overflow:hidden; }
+    summary{
+      cursor:pointer; user-select:none; list-style:none;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:12px 14px; font-weight:900; color: var(--ink);
+    }
+    summary::-webkit-details-marker{ display:none; }
+    .acc-icon{ font-weight:900; font-size:1.35rem; color: var(--accent); transition: transform .12s ease; }
+    details[open] .acc-icon{ transform: rotate(45deg); }
+    .acc-body{ padding:0 14px 14px; color: var(--ink); font-weight:650; }
+
+    /* Highlights */
+    .kw{
+      background:#ccfbf1; color:#0f766e; padding:.05rem .38rem; border-radius:.5rem;
+      font-weight:900; border:1px solid rgba(15,118,110,.25); white-space:nowrap;
+    }
+    .ph{
+      background:#f3e8ff; color:#6d28d9; padding:.05rem .38rem; border-radius:.5rem;
+      font-weight:900; border:1px solid rgba(168,85,247,.28); white-space:nowrap;
+    }
+
+    .pill{ display:inline-block; padding:.25rem .7rem; border-radius:999px; font-weight:900; font-size:.9rem; }
+    .pill-accent{ background:#f3e8ff; color:#6d28d9; }
+    .pill-primary{ background:#ccfbf1; color:#0f766e; }
+
+    .mini-header{
+      font-weight:900; text-transform:uppercase; letter-spacing:.06em; font-size:.85rem;
+      color: rgba(11,63,60,.70);
+    }
+
+    .two-col{ display:grid; grid-template-columns:1fr; gap:12px; }
+    @media (min-width: 900px){
+      .two-col{ grid-template-columns: 1.25fr .75fr; align-items:start; }
+      .sticky{ position:sticky; top:12px; }
+    }
+
+    /* Flashcards */
+    .flashcard{ perspective:1000px; width:100%; height:270px; cursor:pointer; }
+    .flash-inner{ position:relative; width:100%; height:100%; transition: transform .35s; transform-style:preserve-3d; }
+    .flipped .flash-inner{ transform: rotateY(180deg); }
+    .flash-front,.flash-back{
+      position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+      padding:16px; border-radius:16px; border:4px solid var(--primary);
+      backface-visibility:hidden; text-align:center;
+    }
+    .flash-front{ background:white; font-weight:900; font-size:1.75rem; color: var(--primary); text-transform:uppercase; line-height:1.15; }
+    .flash-back{
+      background: var(--accent); color:white; transform: rotateY(180deg);
+      font-weight:900; font-size:1.28rem; line-height:1.5;
+    }
+
+    /* Options */
+    .opt{
+      width:100%; text-align:left; padding:12px;
+      border:2px solid rgba(15,118,110,.18); border-radius:14px; background:white;
+      font-weight:900; color: var(--ink); transition:.15s ease;
+    }
+    .opt:hover{ border-color: rgba(168,85,247,.55); background:#faf5ff; }
+    .opt.selected{
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(168,85,247,.14);
+      background: #faf5ff;
+    }
+
+    .reveal{ display:none; margin-top:10px; padding:12px; border-radius:14px; font-weight:900; }
+    .fb-good{ background: var(--good-bg); border:2px solid var(--good-bd); color: var(--good-tx); }
+    .fb-bad{ background: var(--wrong-bg); border:2px solid var(--wrong-bd); color: var(--wrong-tx); }
+
+    /* Practice */
+    .practice-shell{ border:1px solid rgba(15,118,110,.18); border-radius:18px; background:white; padding:16px; }
+    .practice-instr{ border:2px solid rgba(168,85,247,.25); border-radius:16px; padding:12px 14px; background:#faf5ff; }
+    .practice-instr p{ margin:0; font-weight:900; color: var(--ink); }
+    .practice-example{
+      margin-top:10px; border:2px dashed rgba(15,118,110,.35); border-radius:16px; padding:14px;
+      background:#f0fdfa; font-family: var(--mono); font-size:1.05rem; color: var(--ink);
+    }
+    .practice-example .blank{
+      display:inline-block; padding:.08rem .55rem; border-radius:.6rem;
+      border:2px dashed rgba(168,85,247,.55); background:#faf5ff; font-weight:900; color:#6d28d9;
+      font-family:"Archivo", sans-serif;
+    }
+    .opt-practice{
+      width:100%; text-align:left; padding:14px;
+      border:2px solid rgba(15,118,110,.18); border-radius:16px; background:white;
+      font-weight:900; color: var(--ink); transition:.15s ease;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .opt-practice:hover{ border-color: rgba(168,85,247,.55); background:#faf5ff; }
+    .opt-tag{
+      padding:.2rem .55rem; border-radius:999px; font-size:.9rem; font-weight:900;
+      background:#f0fdfa; color: var(--primary); border:1px solid rgba(15,118,110,.22); white-space:nowrap;
+    }
+
+    /* Grammar rewrite */
+    textarea{
+      width:100%; min-height:64px;
+      border:2px solid rgba(15,118,110,.18); border-radius:14px;
+      padding:10px 12px; font-weight:800; color: var(--ink);
+      background:white; outline:none;
+    }
+    textarea:focus{
+      border-color: rgba(168,85,247,.55);
+      box-shadow:0 0 0 4px rgba(168,85,247,.12);
+    }
+    .row{
+      border:1px solid rgba(15,118,110,.18); background:#ffffff; border-radius:16px; padding:12px;
+    }
+    .row .a{
+      font-family: var(--mono);
+      color: var(--ink);
+      font-weight:800;
+      font-size:1.02rem;
+    }
+
+    /* Decisions */
+    .decision-card{
+      border:1px solid rgba(15,118,110,.18); border-radius:18px; background:white; padding:14px;
+      box-shadow: 0 10px 26px rgba(15,118,110,.10);
+    }
+    .decision-head{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+      padding-bottom:10px; border-bottom:1px solid rgba(15,118,110,.18);
+    }
+    .decision-context{
+      font-family: var(--mono);
+      font-weight:900;
+      color: rgba(11,63,60,.78);
+      font-size:.95rem;
+    }
+    .problem-box{
+      margin-top:12px;
+      border:2px solid var(--problem-bd);
+      background: var(--problem-bg);
+      border-radius:16px;
+      padding:12px 14px;
+    }
+    .problem-box .lbl{
+      font-family: var(--mono); font-weight:900; font-size:.9rem;
+      color: var(--problem-tx); text-transform:uppercase; letter-spacing:.08em;
+    }
+    .problem-box .txt{
+      margin-top:6px; font-weight:900; color: var(--ink);
+      font-size: 1.15rem;
+    }
+    .choices-box{
+      margin-top:12px;
+      border:2px solid var(--choice-bd);
+      background: var(--choice-bg);
+      border-radius:16px;
+      padding:12px;
+    }
+    .choices-box .lbl{
+      font-family: var(--mono); font-weight:900; font-size:.9rem;
+      color: var(--choice-tx); text-transform:uppercase; letter-spacing:.08em;
+      margin-bottom:8px;
+    }
+    .explain-box{
+      margin-top:12px;
+      border:2px solid rgba(15,118,110,.25);
+      background:#f0fdfa;
+      border-radius:16px;
+      padding:12px 14px;
+    }
+    .explain-box .lbl{
+      font-family: var(--mono);
+      font-weight:900;
+      font-size:.9rem;
+      color: var(--primary);
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+    .explain-box .q{
+      margin-top:6px;
+      font-weight:900;
+      color: var(--ink);
+    }
+
+    /* Final test */
+    .q-box{
+      border:2px solid rgba(168,85,247,.25);
+      background:#faf5ff;
+      border-radius:16px;
+      padding:12px 14px;
+    }
+    .q-box .lbl{
+      font-family: var(--mono);
+      font-weight:900; font-size:.9rem; color:#6d28d9;
+      text-transform:uppercase; letter-spacing:.08em;
+    }
+    .q-box .qtext{
+      margin-top:6px; font-weight:900; color: var(--ink); font-size: 1.2rem;
+    }
+    .options-gap{ margin-top: 14px; }
+  </style>
+</head>
+
+<body class="pb-16">
+
+  <!-- HERO (updated to use your file 1.png) -->
+  <div class="hero">
+    <img
+      id="hero-img"
+      alt="Steel Bridge Structure in Fog"
+      class="w-full h-full object-cover opacity-95"
+      src="1.png"
+    >
+    <div class="hero-overlay">
+      <div class="w-full max-w-7xl mx-auto flex flex-col md:flex-row md:items-end md:justify-between gap-3">
+        <div class="hero-title">
+          <div class="text-white text-4xl md:text-5xl font-black uppercase tracking-tight">
+            BIM for Monorails <span style="color:#e9d5ff;">October 2025</span>
+          </div>
+          <div class="text-white/85 font-bold uppercase tracking-widest text-sm mt-1">
+            Engineer English Learning App
+          </div>
+        </div>
+
+        <div class="text-white/90 font-black text-xl md:text-2xl uppercase">
+          Geometry-Driven Delivery & Accuracy Management
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 md:px-6 mt-4">
+
+    <!-- NAV -->
+    <nav class="flex flex-wrap gap-2 justify-center mb-4">
+      <button class="nav-btn active" data-pane="article">📄 Article</button>
+      <button class="nav-btn" data-pane="summary">🧠 Summary</button>
+      <button class="nav-btn" data-pane="vocab">📘 Keywords</button>
+      <button class="nav-btn" data-pane="practice">✍️ Practice (20)</button>
+      <button class="nav-btn" data-pane="grammar">🧩 Grammar (Passive)</button>
+      <button class="nav-btn" data-pane="decisions">🏗️ Decisions</button>
+      <button class="nav-btn" data-pane="test">🏁 Final Test (20)</button>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="card p-4 md:p-5 min-h-[620px]">
+
+      <!-- ARTICLE -->
+      <section id="pane-article" class="fade-in">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-2 mb-3">
+          <h2 class="text-3xl md:text-4xl font-black uppercase ink">BIM for Monorails</h2>
+          <div class="flex flex-wrap gap-2">
+            <span class="pill pill-primary">Keywords</span>
+            <span class="pill pill-accent">Phrases</span>
+          </div>
+        </div>
+        <div id="article-detailed" class="space-y-3"></div>
+      </section>
+
+      <!-- SUMMARY -->
+      <section id="pane-summary" class="hidden fade-in">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-2 mb-3">
+          <h2 class="text-3xl md:text-4xl font-black uppercase ink">Engineer Summary</h2>
+          <span class="pill pill-primary">Clues + Phrases for discussion</span>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <div class="mini-header mb-2">Summary clues (reconstruct the article)</div>
+            <div id="summary-accordion" class="space-y-2"></div>
+          </div>
+
+          <div class="sticky">
+            <div class="mini-header mb-2">Useful expressions (Problem → Solution)</div>
+
+            <div class="space-y-2">
+              <div class="border rounded-2xl p-3" style="border-color:rgba(15,118,110,.18); background:white;">
+                <div class="font-black ink mb-1">Explain the problem</div>
+                <div class="space-y-2 font-semibold ink">
+                  <div>• <span class="ph">The main problem was that…</span></div>
+                  <div>• <span class="ph">This was difficult because…</span></div>
+                  <div>• <span class="ph">The geometry was controlled by…</span></div>
+                </div>
+              </div>
+
+              <div class="border rounded-2xl p-3" style="border-color:rgba(15,118,110,.18); background:white;">
+                <div class="font-black ink mb-1">Explain the solution</div>
+                <div class="space-y-2 font-semibold ink">
+                  <div>• <span class="ph">The solution was to…</span></div>
+                  <div>• <span class="ph">This was implemented due to…</span></div>
+                  <div>• <span class="ph">As a result, we achieved…</span></div>
+                </div>
+              </div>
+
+              <div class="rounded-2xl p-3" style="border:1px solid rgba(168,85,247,.22); background:#faf5ff;">
+                <div class="font-black ink mb-1">Discussion tip</div>
+                <div class="muted font-semibold">
+                  Use the clues on the left + the phrases here to explain how geometry data drives a corridor BIM model.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VOCAB -->
+      <section id="pane-vocab" class="hidden fade-in">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-3">
+          <h2 class="text-3xl md:text-4xl font-black uppercase ink">20 Keywords</h2>
+          <div class="muted font-bold">Tap the card to flip • Use Next/Prev</div>
+        </div>
+
+        <div class="rounded-2xl p-3" style="background:#f0fdfa; border:1px solid rgba(15,118,110,.18);">
+          <div id="flashcard" class="flashcard">
+            <div class="flash-inner">
+              <div class="flash-front"><span id="card-term">Term</span></div>
+              <div class="flash-back"><span id="card-def">Definition</span></div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between mt-3">
+            <button id="btn-prev" class="nav-btn">← Prev</button>
+            <button id="btn-reset" class="nav-btn">Reset</button>
+            <button id="btn-next" class="nav-btn active">Next →</button>
+          </div>
+          <div id="progress" class="mt-2 mono text-sm muted">Term 1 / 20</div>
+        </div>
+      </section>
+
+      <!-- PRACTICE -->
+      <section id="pane-practice" class="hidden fade-in">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-3">
+          <h2 class="text-3xl md:text-4xl font-black uppercase ink">Practice: Keyword in Context</h2>
+          <div id="p-count" class="pill pill-accent">1 / 20</div>
+        </div>
+
+        <div class="practice-shell">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+
+            <div class="lg:col-span-5">
+              <div class="mini-header mb-2">Instruction</div>
+              <div class="practice-instr">
+                <p>Choose the keyword that best completes the sentence.</p>
+                <p class="muted font-semibold mt-1">Use the monorail geometry / BIM workflow context.</p>
+              </div>
+
+              <div class="mini-header mt-4 mb-2">Example sentence</div>
+              <div id="practice-example" class="practice-example"></div>
+            </div>
+
+            <div class="lg:col-span-7">
+              <div class="mini-header mb-2">Options</div>
+              <div id="practice-opts" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+
+              <div id="practice-fb" class="reveal"></div>
+
+              <div class="flex justify-between mt-4 pt-3" style="border-top:1px solid rgba(15,118,110,.18);">
+                <button id="p-prev" class="nav-btn">❮ Prev</button>
+                <div class="flex gap-2">
+                  <button id="p-reset" class="nav-btn">Reset</button>
+                  <button id="p-reset-all" class="nav-btn">Reset All</button>
+                </div>
+                <button id="p-next" class="nav-btn active">Next ❯</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- GRAMMAR -->
+      <section id="pane-grammar" class="hidden fade-in">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-3">
+          <h2 class="text-3xl md:text-4xl font-black uppercase ink">Grammar: Passive Voice</h2>
+          <span class="pill pill-primary">Rewrite 10 sentences</span>
+        </div>
+
+        <details open>
+          <summary>How to form the passive <span class="acc-icon">+</span></summary>
+          <div class="acc-body space-y-2">
+            <div><span class="ph">Form:</span> <span class="kw">be</span> + <span class="kw">past participle</span> (was / were + V3)</div>
+            <div class="muted font-semibold">Example: The team exported tables → The tables <span class="ph">were exported</span>.</div>
+          </div>
+        </details>
+
+        <div class="mt-3 rounded-2xl p-4 bg-white" style="border:1px solid rgba(15,118,110,.18);">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+            <div class="mini-header">Task controls</div>
+            <div class="flex gap-2">
+              <button id="gr-reveal-all" class="nav-btn">Reveal All Solutions</button>
+              <button id="gr-reset" class="nav-btn">Reset</button>
+            </div>
+          </div>
+
+          <div id="rewrite-list" class="mt-3 space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- DECISIONS -->
+      <section id="pane-decisions" class="hidden fade-in">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-2 mb-3">
+          <h2 class="text-3xl md:text-4xl font-black uppercase ink">Engineer Decisions</h2>
+          <span class="pill pill-accent">Decide + explain</span>
+        </div>
+
+        <details>
+          <summary>How to do this task (quick instructions) <span class="acc-icon">+</span></summary>
+          <div class="acc-body space-y-2">
+            <div>1) Read the <span class="kw">Problem</span> box.</div>
+            <div>2) Choose the best <span class="ph">engineering solution</span> (you can change your choice).</div>
+            <div>3) Open <span class="ph">Explain</span> to compare your reasoning with the model answer.</div>
+          </div>
+        </details>
+
+        <div id="decisions-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3"></div>
+      </section>
+
+      <!-- FINAL TEST -->
+      <section id="pane-test" class="hidden fade-in">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-3">
+          <h2 class="text-3xl md:text-4xl font-black uppercase ink">Final Test</h2>
+          <div id="t-count" class="pill pill-primary">1 / 20</div>
+        </div>
+
+        <div class="rounded-2xl p-4 bg-white" style="border:1px solid rgba(15,118,110,.18);">
+          <div class="q-box">
+            <div class="lbl">Question</div>
+            <div id="final-q" class="qtext">Question...</div>
+          </div>
+
+          <div class="options-gap">
+            <div class="mini-header mb-2">Choose an answer (you can change your choice)</div>
+            <div id="final-opts" class="space-y-2"></div>
+          </div>
+
+          <div id="final-fb" class="reveal"></div>
+
+          <div class="flex justify-between mt-4 pt-3" style="border-top:1px solid rgba(15,118,110,.18);">
+            <button id="t-prev" class="nav-btn">❮ Prev</button>
+            <div class="flex gap-2">
+              <button id="t-reset" class="nav-btn">Reset</button>
+              <button id="t-reset-all" class="nav-btn">Reset All</button>
+            </div>
+            <button id="t-next" class="nav-btn active">Next ❯</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // ---------- Highlight helpers ----------
+    const KEYWORDS = [
+      "alignment","stationing","curvature","superelevation","spiral","vertical curve","rotation","grade","slope",
+      "parametric","Dynamo","Civil 3D","Revit","Excel","georeferencing","offset","insert","base plate",
+      "emergency walkway","cable tray","clash","fit-up","error budget","QA"
+    ];
+    const PHRASES = [
+      "is controlled by","is driven by","was exported","were exported","was generated","was placed","were placed",
+      "was coordinated","were coordinated","was verified","was checked"
+    ];
+    function escapeRE(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+    function highlightAll(html){
+      let out = html;
+      [...KEYWORDS].sort((a,b)=>b.length-a.length).forEach(k=>{
+        const re = new RegExp(`\\b${escapeRE(k)}\\b`, "gi");
+        out = out.replace(re, (m)=>`<span class="kw">${m}</span>`);
+      });
+      [...PHRASES].sort((a,b)=>b.length-a.length).forEach(p=>{
+        const re = new RegExp(`\\b${escapeRE(p)}\\b`, "gi");
+        out = out.replace(re, (m)=>`<span class="ph">${m}</span>`);
+      });
+      return out;
+    }
+    function shuffle(arr){
+      return arr.map(v=>({v,r:Math.random()})).sort((a,b)=>a.r-b.r).map(x=>x.v);
+    }
+
+    // ---------- Article data (Monorails) ----------
+    const article = {
+      detailedArticle: [
+        { h:"Project Context", p:`Monorail guideways are long corridor structures. The geometry is controlled by alignment mathematics: horizontal curves, vertical curves, transition spirals, and superelevation. Small deviations can grow over distance and create fit-up issues.` },
+        { h:"Geometry Complexity", p:`The guideway follows plan and profile with spirals and vertical curves. When a transition spiral occurs, the guideway surfaces can change from cylindrical to conical, which complicates accurate modelling in Revit. Rotation from superelevation must be applied consistently span-by-span.` },
+        { h:"Grades, Slopes, and Topography", p:`Grades influence column heights, pier caps, and expansion interfaces. Topography data can be used at each pile location (coordinates, elevation, pile length). Models may also include existing ground or finished grade, depending on requirements.` },
+        { h:"Walkways and Cable Trays", p:`Emergency walkways and cable trays must follow the same alignment and superelevation rules so clearances remain constant through curves and grades. The walkway reference plane rotates with crossfall about a chosen pivot (often the centerline).` },
+        { h:"Parametric Inputs and Data Flow", p:`A geometry-driven workflow can be used: Civil 3D provides stationing, curvature, superelevation, and profile data. Alignment tables are exported to Excel, normalized, and then used by Dynamo for scripted placement into Revit. When alignment data changes, scripts regenerate placements across many spans.` },
+        { h:"Inserts and Base Plates", p:`Power rail inserts, anchor plates, and base plates are small but critical for constructability. Their location depends on curve geometry, superelevation rotation, and offsets. Coordination checks focus on spacing, projection, and clashes with trays or walkways, especially in tight curves.` },
+        { h:"Accuracy Management and QA", p:`Models are built in a common coordinate system using station/offset/elevation as keys. Error budgets compare model placements to computed values. Color-coded QA can flag high-risk zones (curves, grades, expansion interfaces). Documentation uses the same stationing to reduce translation errors.` },
+        { h:"Outcomes and Lessons", p:`Geometry first: define a clear pivot and a rotation field so members stay aligned to the path. Inserts should follow station-based rules with controlled overrides. Accuracy is treated as a workflow: run deltas, color-code breaches, and version input tables for traceability.` }
+      ],
+      engineerSummary: [
+        { h:"Why monorail BIM is hard", p:"Small geometric errors (curve, grade, superelevation) can multiply across a long corridor." },
+        { h:"Core idea", p:"Use alignment data as the single source of geometric truth; avoid manual drafting for repetitive elements." },
+        { h:"Workflow", p:"Civil 3D → Excel tables → Dynamo scripts → Revit model (beams, supports, walkways, inserts)." },
+        { h:"What must be coordinated", p:"Inserts, base plates, cable trays, and emergency walkways must stay consistent through rotation and offsets." },
+        { h:"How accuracy is managed", p:"Use georeferencing, station/offset keys, error budgets, color-coded QA, and consistent documentation." }
+      ],
+      vocab: [
+        { t:"Alignment", d:"The defined path of the guideway (plan + profile).", ex:"The guideway alignment was used as the main reference for modelling." },
+        { t:"Stationing", d:"A distance-based system along the alignment.", ex:"Stationing controlled where columns were placed along the corridor." },
+        { t:"Curvature", d:"How strongly the alignment bends.", ex:"High curvature required careful placement of inserts and walkways." },
+        { t:"Superelevation", d:"Crossfall rotation extracted from alignment data.", ex:"Superelevation rotated the guideway and walkway reference plane." },
+        { t:"Spiral", d:"A transition curve between straight and circular geometry.", ex:"A spiral was used to avoid a sudden change in curvature." },
+        { t:"Vertical Curve", d:"A smooth curve in profile (up/down change).", ex:"A vertical curve was modelled to keep the ride smooth." },
+        { t:"Grade", d:"The slope along the alignment.", ex:"The grade affected column heights and pier cap elevations." },
+        { t:"Rotation", d:"A controlled turning of elements about a pivot.", ex:"Rotation was applied span-by-span to match superelevation." },
+        { t:"Offset", d:"A lateral distance from the alignment centerline.", ex:"The walkway offset was kept constant through curves." },
+        { t:"Parametric", d:"Controlled by parameters instead of manual drafting.", ex:"A parametric model updated when alignment values changed." },
+        { t:"Script", d:"Automated steps written to place or edit elements.", ex:"A script placed repetitive supports using station and elevation." },
+        { t:"Dynamo", d:"A visual scripting tool used with Revit.", ex:"Dynamo generated complex beam geometry from tables." },
+        { t:"Civil 3D", d:"Software that provides alignment and profile data.", ex:"Civil 3D exported superelevation and station tables to Excel." },
+        { t:"Revit", d:"BIM software used to host and coordinate the model.", ex:"Revit received the geometry generated by Dynamo." },
+        { t:"Excel", d:"A tool to normalize and version input tables.", ex:"Excel stored clean alignment tables for scripted placement." },
+        { t:"Georeferencing", d:"Using a common coordinate system for all models.", ex:"Georeferencing helped all disciplines align their data." },
+        { t:"Insert", d:"A small embedded item needed for construction.", ex:"Power rail inserts were coordinated with beam faces." },
+        { t:"Base Plate", d:"A plate used for anchoring components.", ex:"Base plate locations were set using station-based rules." },
+        { t:"Emergency Walkway", d:"A walkway system for safe access and evacuation.", ex:"The emergency walkway was coordinated with vehicle clearance." },
+        { t:"Error Budget", d:"A tolerance check comparing model vs computed values.", ex:"An error budget reported deviations for correction." }
+      ],
+      rewritePassive: [
+        { active:"The team exported alignment tables from Civil 3D.", passive:"Alignment tables were exported from Civil 3D." },
+        { active:"Engineers normalized the alignment data in Excel.", passive:"The alignment data was normalized in Excel." },
+        { active:"Dynamo generated the guideway beam geometry.", passive:"The guideway beam geometry was generated by Dynamo." },
+        { active:"The script placed columns by station and elevation.", passive:"Columns were placed by station and elevation." },
+        { active:"The team applied superelevation rotation to each span.", passive:"Superelevation rotation was applied to each span." },
+        { active:"Engineers coordinated inserts with beam faces.", passive:"Inserts were coordinated with beam faces." },
+        { active:"The model maintained walkway clearances through curves.", passive:"Walkway clearances were maintained through curves." },
+        { active:"The team checked deviations using an error budget.", passive:"Deviations were checked using an error budget." },
+        { active:"Reviewers flagged high-risk zones using color-coded QA.", passive:"High-risk zones were flagged using color-coded QA." },
+        { active:"The team documented station-based key plans.", passive:"Station-based key plans were documented." }
+      ],
+      decisions: [
+        {
+          title:"Decision 1 — Corridor geometry control",
+          context:"Constraint: long guideway + small deviations multiply",
+          q:"What should be the single source of geometric definition?",
+          choices:[
+            { text:"Manual drafting of beams and supports in Revit.", correct:false, fb:"Manual drafting increases drift and inconsistency corridor-wide." },
+            { text:"Alignment data (stationing/curves/superelevation) used to drive placement.", correct:true, fb:"Correct: geometry data drives parametric placement across spans." },
+            { text:"Generic typical sections without station-based coordinates.", correct:false, fb:"Typical sections alone do not control corridor geometry." }
+          ],
+          revealQ:"Why does a geometry-first approach help?",
+          revealA:"It keeps beams, supports, walkways, and inserts synchronized to the alignment so changes can be regenerated reliably."
+        },
+        {
+          title:"Decision 2 — Superelevation rotation",
+          context:"Constraint: crossfall rotation changes orientation span-by-span",
+          q:"How should rotation be handled in the model?",
+          choices:[
+            { text:"Rotate elements manually where changes look obvious.", correct:false, fb:"Manual rotation is inconsistent and hard to audit." },
+            { text:"Apply a consistent rotation rule (θ(s)) tied to station values.", correct:true, fb:"Correct: rotation is applied consistently using alignment-based values." },
+            { text:"Ignore rotation and correct it only on drawings.", correct:false, fb:"Ignoring rotation creates fit-up and clearance errors." }
+          ],
+          revealQ:"What is the typical pivot for rotation?",
+          revealA:"Often the guideway centerline is used as the pivot so crossfall rotation stays consistent through the corridor."
+        },
+        {
+          title:"Decision 3 — Inserts and base plates",
+          context:"Constraint: small parts, high constructability impact",
+          q:"How should inserts be located and checked?",
+          choices:[
+            { text:"Place inserts by eye and adjust during construction.", correct:false, fb:"This risks clashes, wrong spacing, and rework." },
+            { text:"Use station-based parametric rules + targeted overrides, then clash-check.", correct:true, fb:"Correct: rules keep consistency and overrides handle local exceptions." },
+            { text:"Place inserts only after all drawings are issued.", correct:false, fb:"Late placement increases coordination conflicts." }
+          ],
+          revealQ:"Why are inserts “small but critical”?",
+          revealA:"They affect power rail, walkway anchors, and constructability; wrong locations cause conflicts and costly rework."
+        },
+        {
+          title:"Decision 4 — Accuracy and QA",
+          context:"Constraint: many spans + repeated rules",
+          q:"What is the best QA method for corridor accuracy?",
+          choices:[
+            { text:"Only visual review in 3D views.", correct:false, fb:"Visual review alone can miss small but critical deviations." },
+            { text:"Run station/offset/elevation/rotation deltas and color-code breaches.", correct:true, fb:"Correct: measurable checks + status views focus reviews." },
+            { text:"Wait until site survey to detect errors.", correct:false, fb:"Late detection increases disruption and redesign." }
+          ],
+          revealQ:"What does an error budget do?",
+          revealA:"It compares model placement against computed alignment values and reports deviations for correction and traceability."
+        }
+      ],
+      finalTest: [
+        { q:"What does stationing describe?", a:"A distance-based system along the alignment.", o:[
+          "A distance-based system along the alignment.",
+          "A plate used to anchor inserts.",
+          "A survey method for soil borings only."
+        ]},
+        { q:"Why is superelevation important in monorails?", a:"It rotates member orientation span-by-span and affects clearances.", o:[
+          "It rotates member orientation span-by-span and affects clearances.",
+          "It replaces the need for georeferencing.",
+          "It is only a drawing convention with no model effect."
+        ]},
+        { q:"What is a spiral used for?", a:"A transition curve between straight and circular geometry.", o:[
+          "A transition curve between straight and circular geometry.",
+          "A steel plate at a column base.",
+          "A document format for tender submissions."
+        ]},
+        { q:"Which tool typically provides stationing and superelevation tables?", a:"Civil 3D.", o:[
+          "Civil 3D.",
+          "Revit schedules only.",
+          "A paint specification database."
+        ]},
+        { q:"Why use Excel in the workflow?", a:"To normalize and version clean alignment tables.", o:[
+          "To normalize and version clean alignment tables.",
+          "To replace the BIM model for coordination.",
+          "To generate concrete mix designs."
+        ]},
+        { q:"What is Dynamo mainly used for here?", a:"Scripted placement and automated geometry generation.", o:[
+          "Scripted placement and automated geometry generation.",
+          "Manual drafting of plan sheets.",
+          "Checking rebar lap lengths in the field."
+        ]},
+        { q:"What does georeferencing support?", a:"A common coordinate system for cross-discipline consistency.", o:[
+          "A common coordinate system for cross-discipline consistency.",
+          "A method to reduce concrete curing time.",
+          "A way to avoid station-based documentation."
+        ]},
+        { q:"What is an insert?", a:"A small embedded item needed for construction.", o:[
+          "A small embedded item needed for construction.",
+          "A vertical curve in profile.",
+          "A type of column reinforcement cage."
+        ]},
+        { q:"Why are emergency walkways coordinated with superelevation?", a:"To keep clearances constant through curves and grades.", o:[
+          "To keep clearances constant through curves and grades.",
+          "To avoid using station-based keys.",
+          "To eliminate the need for offsets."
+        ]},
+        { q:"What does an error budget do?", a:"It compares model placement to computed values and reports deviations.", o:[
+          "It compares model placement to computed values and reports deviations.",
+          "It estimates labor cost for precast beams.",
+          "It selects architectural finishes for stations."
+        ]},
+        { q:"What is meant by ‘geometry first’?", a:"Alignment rules control everything before details are added.", o:[
+          "Alignment rules control everything before details are added.",
+          "Details are drawn first, then alignment is guessed.",
+          "Only typical sections are needed for corridors."
+        ]},
+        { q:"Which is the best reason to avoid manual drafting for repetitive elements?", a:"To reduce drift and keep geometry synchronized corridor-wide.", o:[
+          "To reduce drift and keep geometry synchronized corridor-wide.",
+          "To eliminate the need for coordination entirely.",
+          "To replace survey control and QA."
+        ]},
+        { q:"What does offset represent?", a:"A lateral distance from the alignment centerline.", o:[
+          "A lateral distance from the alignment centerline.",
+          "A vertical curve radius only.",
+          "A base plate thickness."
+        ]},
+        { q:"Why are inserts checked for clashes?", a:"Because they can conflict with cable trays and walkways in tight curves.", o:[
+          "Because they can conflict with cable trays and walkways in tight curves.",
+          "Because they always replace pier caps.",
+          "Because they only affect concrete surface texture."
+        ]},
+        { q:"What is a vertical curve?", a:"A smooth change in slope in profile.", o:[
+          "A smooth change in slope in profile.",
+          "A steel bracket for handrails.",
+          "A document control method."
+        ]},
+        { q:"What is the role of rotation in the model?", a:"To orient members using superelevation values.", o:[
+          "To orient members using superelevation values.",
+          "To delete stationing from drawings.",
+          "To reduce curvature values automatically."
+        ]},
+        { q:"Which statement is correct about the workflow?", a:"One alignment change can regenerate many spans using scripts.", o:[
+          "One alignment change can regenerate many spans using scripts.",
+          "Every span must be rebuilt manually after alignment changes.",
+          "Alignment data is not used once Revit modelling begins."
+        ]},
+        { q:"Why are documentation sheets station-based?", a:"To minimize translation errors between model and drawings.", o:[
+          "To minimize translation errors between model and drawings.",
+          "To replace 3D coordination views.",
+          "To avoid recording offsets and elevations."
+        ]},
+        { q:"What is the main benefit of color-coded QA views?", a:"They focus reviews on high-risk curve/grade zones.", o:[
+          "They focus reviews on high-risk curve/grade zones.",
+          "They eliminate the need for computed checks.",
+          "They remove the need for a coordinate system."
+        ]},
+        { q:"What is the corridor-scale goal of this BIM approach?", a:"Maintain precision while scaling with change.", o:[
+          "Maintain precision while scaling with change.",
+          "Maximize manual edits for each local exception.",
+          "Avoid using parametric inputs to keep models simple."
+        ]}
+      ]
+    };
+
+    // ---------- State ----------
+    let vocabIdx = 0;
+    let practiceIdx = 0;
+    let practiceAnswered = [];
+    let rewriteAnswers = [];
+    let decisionSelections = [];
+    let testIdx = 0;
+    let testSelections = [];
+
+    // ---------- Elements ----------
+    const articleDetailed = document.getElementById("article-detailed");
+    const summaryAcc = document.getElementById("summary-accordion");
+
+    // Flashcards
+    const flash = document.getElementById("flashcard");
+    const cardTerm = document.getElementById("card-term");
+    const cardDef  = document.getElementById("card-def");
+    const progress = document.getElementById("progress");
+    const btnPrev  = document.getElementById("btn-prev");
+    const btnNext  = document.getElementById("btn-next");
+    const btnReset = document.getElementById("btn-reset");
+
+    // Practice
+    const pCount = document.getElementById("p-count");
+    const practiceExample = document.getElementById("practice-example");
+    const practiceOpts = document.getElementById("practice-opts");
+    const practiceFb = document.getElementById("practice-fb");
+    const pPrev = document.getElementById("p-prev");
+    const pNext = document.getElementById("p-next");
+    const pReset = document.getElementById("p-reset");
+    const pResetAll = document.getElementById("p-reset-all");
+
+    // Grammar rewrite
+    const rewriteList = document.getElementById("rewrite-list");
+    const grRevealAll = document.getElementById("gr-reveal-all");
+    const grReset = document.getElementById("gr-reset");
+
+    // Decisions
+    const decisionsGrid = document.getElementById("decisions-grid");
+
+    // Final test
+    const tCount = document.getElementById("t-count");
+    const finalQ = document.getElementById("final-q");
+    const finalOpts = document.getElementById("final-opts");
+    const finalFb = document.getElementById("final-fb");
+    const tPrev = document.getElementById("t-prev");
+    const tNext = document.getElementById("t-next");
+    const tReset = document.getElementById("t-reset");
+    const tResetAll = document.getElementById("t-reset-all");
+
+    // ---------- Navigation ----------
+    function showPane(pane){
+      document.querySelectorAll("main > section").forEach(s=>s.classList.add("hidden"));
+      document.querySelectorAll("nav .nav-btn").forEach(b=>b.classList.remove("active"));
+      document.getElementById(`pane-${pane}`).classList.remove("hidden");
+      document.querySelector(`[data-pane="${pane}"]`).classList.add("active");
+    }
+    document.querySelectorAll("nav .nav-btn").forEach(btn=>{
+      btn.addEventListener("click", ()=> showPane(btn.dataset.pane));
+    });
+
+    // ---------- Render: Article ----------
+    function renderArticle(){
+      articleDetailed.innerHTML = article.detailedArticle.map(sec=>`
+        <div class="rounded-2xl p-3 bg-white" style="border:1px solid rgba(15,118,110,.18);">
+          <div class="text-xl font-black mb-1 ink">${sec.h}</div>
+          <div class="font-semibold ink">${highlightAll(sec.p)}</div>
+        </div>
+      `).join("");
+    }
+
+    // ---------- Render: Summary ----------
+    function renderSummary(){
+      summaryAcc.innerHTML = article.engineerSummary.map(it=>`
+        <details open>
+          <summary>${it.h} <span class="acc-icon">+</span></summary>
+          <div class="acc-body">${highlightAll(it.p)}</div>
+        </details>
+      `).join("");
+    }
+
+    // ---------- Flashcard ----------
+    function renderFlashcard(){
+      const item = article.vocab[vocabIdx];
+      cardTerm.textContent = item.t;
+      cardDef.innerHTML = `${item.d}<br><br><span class="ph">Example:</span> ${item.ex}`;
+      progress.textContent = `Term ${vocabIdx+1} / ${article.vocab.length}`;
+      flash.classList.remove("flipped");
+    }
+
+    // ---------- Practice ----------
+    function makePracticeItem(idx){
+      const v = article.vocab[idx];
+      const other = article.vocab.map(x=>x.t).filter(t=>t !== v.t);
+      const distractors = shuffle(other).slice(0,3);
+      const options = shuffle([v.t, ...distractors]).slice(0,4);
+      const sentence = v.ex.replace(new RegExp(`\\b${escapeRE(v.t)}\\b`, "i"), `<span class="blank">_____</span>`);
+      return { sentence, options, answer:v.t };
+    }
+
+    function renderPractice(){
+      pCount.textContent = `${practiceIdx+1} / ${article.vocab.length}`;
+      const item = makePracticeItem(practiceIdx);
+      const v = article.vocab[practiceIdx];
+
+      practiceExample.innerHTML = item.sentence;
+
+      practiceOpts.innerHTML = item.options.map((opt,i)=>`
+        <button type="button" class="opt-practice"
+          data-psel="${encodeURIComponent(opt)}"
+          data-pcor="${encodeURIComponent(item.answer)}">
+          <span>${opt}</span>
+          <span class="opt-tag">Option ${i+1}</span>
+        </button>
+      `).join("");
+
+      practiceFb.style.display = "none";
+      practiceFb.className = "reveal";
+
+      if (practiceAnswered[practiceIdx]){
+        const { correct, correctText } = practiceAnswered[practiceIdx];
+        practiceFb.style.display = "block";
+        practiceFb.className = `reveal ${correct ? "fb-good" : "fb-bad"}`;
+        practiceFb.textContent = correct ? `✓ ${v.t} — ${v.d}` : `✗ Incorrect — correct: ${correctText}. ${v.d}`;
+        practiceOpts.querySelectorAll("button").forEach(b=>b.disabled = true);
+      }
+    }
+
+    practiceOpts.addEventListener("click", (e)=>{
+      const btn = e.target.closest("button[data-psel]");
+      if (!btn) return;
+
+      const selected = decodeURIComponent(btn.dataset.psel);
+      const correct = decodeURIComponent(btn.dataset.pcor);
+      const v = article.vocab[practiceIdx];
+
+      const ok = selected === correct;
+      practiceAnswered[practiceIdx] = { correct: ok, correctText: correct };
+
+      practiceFb.style.display = "block";
+      practiceFb.className = `reveal ${ok ? "fb-good" : "fb-bad"}`;
+      practiceFb.textContent = ok ? `✓ ${v.t} — ${v.d}` : `✗ Incorrect — correct: ${v.t}. ${v.d}`;
+
+      practiceOpts.querySelectorAll("button").forEach(b=>b.disabled = true);
+    });
+
+    pNext.addEventListener("click", ()=>{
+      practiceIdx = Math.min(article.vocab.length-1, practiceIdx+1);
+      renderPractice();
+    });
+    pPrev.addEventListener("click", ()=>{
+      practiceIdx = Math.max(0, practiceIdx-1);
+      renderPractice();
+    });
+    pReset.addEventListener("click", ()=>{
+      delete practiceAnswered[practiceIdx];
+      renderPractice();
+    });
+    pResetAll.addEventListener("click", ()=>{
+      practiceAnswered = new Array(article.vocab.length).fill(null);
+      practiceIdx = 0;
+      renderPractice();
+    });
+
+    // ---------- Grammar rewrite (per sentence check + reveal) ----------
+    function norm(s){
+      return (s||"").toLowerCase().replace(/\s+/g," ").replace(/[.,!?]/g,"").trim();
+    }
+
+    function renderRewrite(){
+      rewriteAnswers = new Array(article.rewritePassive.length).fill("");
+
+      rewriteList.innerHTML = article.rewritePassive.map((t,i)=>`
+        <div class="row">
+          <div class="mini-header mb-2">Active sentence ${i+1}</div>
+          <div class="a">${highlightAll(t.active)}</div>
+
+          <div class="mini-header mt-3 mb-2">Write the passive sentence</div>
+          <textarea data-ri="${i}" placeholder="Type your passive sentence here..."></textarea>
+
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button class="nav-btn active" data-check-one="${i}">Check</button>
+            <button class="nav-btn" data-reveal-one="${i}">Reveal</button>
+            <button class="nav-btn" data-reset-one="${i}">Reset</button>
+          </div>
+
+          <div id="r-fb-${i}" class="reveal"></div>
+
+          <div id="r-sol-${i}" class="reveal fb-good mono" style="display:none;">
+            <div class="mono" style="font-weight:900;">Solution:</div>
+            <div>${highlightAll(t.passive)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    rewriteList.addEventListener("input", (e)=>{
+      const ta = e.target.closest("textarea[data-ri]");
+      if (!ta) return;
+      const i = parseInt(ta.dataset.ri,10);
+      rewriteAnswers[i] = ta.value;
+      const fb = document.getElementById(`r-fb-${i}`);
+      if (fb) fb.style.display = "none";
+    });
+
+    rewriteList.addEventListener("click", (e)=>{
+      const checkBtn = e.target.closest("button[data-check-one]");
+      const revealBtn = e.target.closest("button[data-reveal-one]");
+      const resetBtn = e.target.closest("button[data-reset-one]");
+
+      if (checkBtn){
+        const i = parseInt(checkBtn.getAttribute("data-check-one"), 10);
+        const user = norm(rewriteAnswers[i]);
+        const model = norm(article.rewritePassive[i].passive);
+
+        const ok = user === model || (user.includes("was") || user.includes("were"));
+        const fb = document.getElementById(`r-fb-${i}`);
+        fb.style.display = "block";
+        fb.className = `reveal ${ok ? "fb-good" : "fb-bad"}`;
+        fb.textContent = ok ? "✓ Looks good" : "✗ Not correct — click Reveal to compare";
+        return;
+      }
+
+      if (revealBtn){
+        const i = parseInt(revealBtn.getAttribute("data-reveal-one"), 10);
+        const sol = document.getElementById(`r-sol-${i}`);
+        sol.style.display = (sol.style.display === "block") ? "none" : "block";
+        return;
+      }
+
+      if (resetBtn){
+        const i = parseInt(resetBtn.getAttribute("data-reset-one"), 10);
+        rewriteAnswers[i] = "";
+        const ta = rewriteList.querySelector(`textarea[data-ri="${i}"]`);
+        if (ta) ta.value = "";
+        const fb = document.getElementById(`r-fb-${i}`);
+        if (fb) fb.style.display = "none";
+        const sol = document.getElementById(`r-sol-${i}`);
+        if (sol) sol.style.display = "none";
+        return;
+      }
+    });
+
+    grRevealAll.addEventListener("click", ()=>{
+      article.rewritePassive.forEach((t,i)=>{
+        const sol = document.getElementById(`r-sol-${i}`);
+        if (sol) sol.style.display = "block";
+      });
+    });
+
+    grReset.addEventListener("click", ()=>{
+      renderRewrite();
+    });
+
+    // ---------- Decisions ----------
+    function renderDecisions(){
+      decisionsGrid.innerHTML = article.decisions.map((sim,si)=>`
+        <div class="decision-card">
+          <div class="decision-head">
+            <div>
+              <div class="font-black text-xl ink">${sim.title}</div>
+              <div class="decision-context">${sim.context}</div>
+            </div>
+            <span class="pill pill-accent">Decision</span>
+          </div>
+
+          <div class="problem-box">
+            <div class="lbl">Problem</div>
+            <div class="txt">${highlightAll(sim.q)}</div>
+          </div>
+
+          <div class="choices-box">
+            <div class="lbl">Choose a solution (change anytime)</div>
+            <div class="space-y-2">
+              ${sim.choices.map((c,ci)=>`
+                <button type="button" class="opt" data-si="${si}" data-ci="${ci}">
+                  ${highlightAll(c.text)}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div id="dfb-${si}" class="reveal"></div>
+
+          <div class="explain-box">
+            <div class="lbl">Explain</div>
+            <div class="q">${highlightAll(sim.revealQ)}</div>
+            <button type="button" class="nav-btn active mt-3" data-reveal="${si}">Reveal Model Answer</button>
+            <div id="dans-${si}" class="reveal fb-good mt-2" style="display:none;">${highlightAll(sim.revealA)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    decisionsGrid.addEventListener("click", (e)=>{
+      const choiceBtn = e.target.closest("button[data-si][data-ci]");
+      if (choiceBtn){
+        const si = parseInt(choiceBtn.dataset.si,10);
+        const ci = parseInt(choiceBtn.dataset.ci,10);
+        const sim = article.decisions[si];
+        const c = sim.choices[ci];
+
+        const card = choiceBtn.closest(".decision-card");
+        card.querySelectorAll("button.opt[data-si]").forEach(b=>b.classList.remove("selected"));
+        choiceBtn.classList.add("selected");
+
+        const fb = document.getElementById(`dfb-${si}`);
+        fb.style.display = "block";
+        fb.className = `reveal ${c.correct ? "fb-good" : "fb-bad"}`;
+        fb.textContent = c.correct ? `✓ Correct: ${c.fb}` : `✗ Not best: ${c.fb}`;
+        return;
+      }
+
+      const revealBtn = e.target.closest("button[data-reveal]");
+      if (revealBtn){
+        const si = parseInt(revealBtn.dataset.reveal,10);
+        const ans = document.getElementById(`dans-${si}`);
+        ans.style.display = (ans.style.display === "block") ? "none" : "block";
+      }
+    });
+
+    // ---------- Final Test ----------
+    function renderFinal(){
+      tCount.textContent = `${testIdx+1} / ${article.finalTest.length}`;
+      const item = article.finalTest[testIdx];
+
+      finalQ.innerHTML = highlightAll(item.q);
+
+      finalOpts.innerHTML = shuffle(item.o).map(opt=>`
+        <button type="button" class="opt" data-tsel="${encodeURIComponent(opt)}" data-tcor="${encodeURIComponent(item.a)}">
+          ${highlightAll(opt)}
+        </button>
+      `).join("");
+
+      finalFb.style.display = "none";
+      finalFb.className = "reveal";
+      const saved = testSelections[testIdx];
+      if (saved?.selected){
+        finalOpts.querySelectorAll("button.opt").forEach(b=>{
+          if (decodeURIComponent(b.dataset.tsel) === saved.selected) b.classList.add("selected");
+        });
+        finalFb.style.display = "block";
+        finalFb.className = `reveal ${saved.correct ? "fb-good" : "fb-bad"}`;
+        finalFb.textContent = saved.correct ? "✓ Correct" : `✗ Incorrect — correct: ${saved.correctText}`;
+      }
+    }
+
+    finalOpts.addEventListener("click", (e)=>{
+      const btn = e.target.closest("button[data-tsel]");
+      if (!btn) return;
+
+      finalOpts.querySelectorAll("button.opt").forEach(b=>b.classList.remove("selected"));
+      btn.classList.add("selected");
+
+      const selected = decodeURIComponent(btn.dataset.tsel);
+      const correct = decodeURIComponent(btn.dataset.tcor);
+      const ok = selected === correct;
+
+      testSelections[testIdx] = { selected, correct: ok, correctText: correct };
+
+      finalFb.style.display = "block";
+      finalFb.className = `reveal ${ok ? "fb-good" : "fb-bad"}`;
+      finalFb.textContent = ok ? "✓ Correct" : `✗ Incorrect — correct: ${correct}`;
+    });
+
+    tNext.addEventListener("click", ()=>{
+      testIdx = Math.min(article.finalTest.length-1, testIdx+1);
+      renderFinal();
+    });
+    tPrev.addEventListener("click", ()=>{
+      testIdx = Math.max(0, testIdx-1);
+      renderFinal();
+    });
+    tReset.addEventListener("click", ()=>{
+      delete testSelections[testIdx];
+      renderFinal();
+    });
+    tResetAll.addEventListener("click", ()=>{
+      testSelections = new Array(article.finalTest.length).fill(null);
+      testIdx = 0;
+      renderFinal();
+    });
+
+    // ---------- Flashcards ----------
+    flash.addEventListener("click", ()=> flash.classList.toggle("flipped"));
+    btnNext.addEventListener("click", ()=>{
+      vocabIdx = (vocabIdx + 1) % article.vocab.length;
+      renderFlashcard();
+    });
+    btnPrev.addEventListener("click", ()=>{
+      vocabIdx = (vocabIdx - 1 + article.vocab.length) % article.vocab.length;
+      renderFlashcard();
+    });
+    btnReset.addEventListener("click", ()=>{
+      vocabIdx = 0;
+      renderFlashcard();
+    });
+
+    // ---------- Init ----------
+    function init(){
+      renderArticle();
+      renderSummary();
+
+      vocabIdx = 0;
+      renderFlashcard();
+
+      practiceIdx = 0;
+      practiceAnswered = new Array(article.vocab.length).fill(null);
+      renderPractice();
+
+      renderRewrite();
+      renderDecisions();
+
+      testIdx = 0;
+      testSelections = new Array(article.finalTest.length).fill(null);
+      renderFinal();
+
+      showPane("article");
+    }
+    init();
+  </script>
+
+</body>
+</html>
